@@ -1,0 +1,12 @@
+# Descarga la fuente del título (Apache 2.0) y la convierte en una cabecera C++.
+set(TTF "${OUT}/PermanentMarker-Regular.ttf")
+if(NOT EXISTS "${OUT}/font_data.h")
+  file(DOWNLOAD "https://raw.githubusercontent.com/google/fonts/main/apache/permanentmarker/PermanentMarker-Regular.ttf" "${TTF}" STATUS st)
+  list(GET st 0 code)
+  if(NOT code EQUAL 0)
+    message(FATAL_ERROR "No se pudo descargar la fuente: ${st}")
+  endif()
+  file(READ "${TTF}" hex HEX)
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+  file(WRITE "${OUT}/font_data.h" "static unsigned char kFontData[] = {${bytes}};\nstatic const unsigned long kFontSize = sizeof(kFontData);\n")
+endif()
