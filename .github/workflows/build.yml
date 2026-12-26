@@ -1,0 +1,21 @@
+name: Compilar Exciting (Windows)
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Validar con pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip .
+          $p = Start-Process .\pluginval.exe -ArgumentList '--strictness-level 8 --validate-in-process --validate build\out\Exciting.vst3' -Wait -PassThru -NoNewWindow
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Exciting-VST3-Windows
+          path: build/out/
